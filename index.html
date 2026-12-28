@@ -132,10 +132,32 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
 .toast[hidden]{display:none}
 @media (max-width:1040px){.shell{grid-template-columns:56px minmax(0,1fr)}.detail{grid-column:2}}
 @media (max-width:640px){
-  .shell{grid-template-columns:1fr;border-radius:26px;padding:12px}
-  .rail{flex-direction:row;position:static;justify-content:flex-start;gap:8px;overflow-x:auto;padding:4px 2px}
-  .logo{margin:0 6px 0 0}.rail hr{width:1px;height:24px;border-top:0;border-left:1px solid var(--line)}
-  .detail{grid-column:auto;padding:16px}
+  /* phones: images first — parts become a sticky chip strip, text moves below the references */
+  .page{padding-block:12px}
+  .shell{grid-template-columns:minmax(0,1fr);border-radius:26px;padding:10px;gap:10px}
+  .rail{order:1;flex-direction:row;position:static;justify-content:flex-start;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+  .rail .round{width:40px;height:40px;flex:none}
+  .logo{margin:0 4px 0 0}.rail hr{width:1px;height:22px;border-top:0;border-left:1px solid var(--line);flex:none}
+  section.list{display:contents}
+  .search{display:none}
+  #items{order:2;display:flex;flex-direction:row;overflow-x:auto;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -10px;padding:8px 10px;background:rgba(236,242,247,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);scrollbar-width:none}
+  #items::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+  .item{width:auto;flex:none;grid-template-columns:auto auto;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;box-shadow:none}
+  .item:hover{transform:none}
+  .item .av{width:28px;height:28px;font-size:12px}
+  .item h3{font-size:13.5px;white-space:nowrap}
+  .item p,.item .meta,.item .arrow{display:none}
+  .detail{order:3;grid-column:auto;padding:14px;border-radius:24px}
+  .poster{order:4}
+  .hero{margin:10px 0 0;text-align:left}
+  .hero .big{display:none}
+  .hero h2{font-size:18px}
+  .hero .sub{display:none}
+  .body{display:flex;flex-direction:column;border-top:0;padding-top:0;margin-top:10px}
+  .body .refs{order:-1;margin:0 0 16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .body .empty{order:-1}
+  .ref .cap{font-size:12px}
+  .heart{width:32px;height:32px;top:8px;right:8px}
   .lb-stage .nav{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -275,7 +297,8 @@ $detail.addEventListener('click',e=>{
 });
 $items.addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;sel=+b.dataset.n;onlyFav=false;if(view==='fav'){view='part';$('favBtn').setAttribute('aria-pressed',false);document.querySelector('.rail [data-cat="'+cat+'"]').setAttribute('aria-pressed',true)}
   $items.querySelectorAll('.item').forEach(x=>x.setAttribute('aria-current',x===b));renderDetail();
-  if(matchMedia('(max-width:1040px)').matches)$detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+  if(matchMedia('(max-width:640px)').matches){$items.scrollTo({left:b.offsetLeft-$items.clientWidth/2+b.clientWidth/2,behavior:'smooth'});const y=$detail.getBoundingClientRect().top+scrollY-$items.offsetHeight-8;if(scrollY>y)scrollTo({top:y,behavior:'smooth'})}
+  else if(matchMedia('(max-width:1040px)').matches)$detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 document.querySelectorAll('.rail [data-cat]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.cat;document.querySelectorAll('.rail [data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(view==='fav'){view='part';$('favBtn').setAttribute('aria-pressed',false);renderDetail()}renderList()}));
 $('favBtn').onclick=()=>{if(view==='fav'){setView('part');document.querySelector('.rail [data-cat="'+cat+'"]').setAttribute('aria-pressed',true)}else setView('fav')};
 $q.addEventListener('input',renderList);
